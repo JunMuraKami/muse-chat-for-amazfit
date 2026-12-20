@@ -7,7 +7,7 @@
   "devDependencies": {
     "@zeppos/device-types": "^3.0.0"
   },
-  "license": "ISC",
+  "license": "MIT",
   "main": "app.js",
   "name": "muse-chat-for-amazfit",
   "version": "1.0.0"
