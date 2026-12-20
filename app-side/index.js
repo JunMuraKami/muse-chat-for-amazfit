@@ -1,5 +1,5 @@
 // Side Service（スマホのZeppアプリ内で動く）
-// 時計から受け取ったテキストを HTTP POST で受け口へ送る。
+// ウォッチから受け取ったテキストを HTTP POST で受け口へ送る。
 import { BaseSideService } from "@zeppos/zml/base-side";
 
 import { ENDPOINT_URL, FALLBACK_URL, SHARED_SECRET, ENCRYPTION_KEY_B64 } from "./secrets";

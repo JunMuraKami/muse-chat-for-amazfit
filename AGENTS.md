@@ -5,10 +5,10 @@
 
 ## 0. これは何か
 
-- Amazfit Active 2（Round）用のZepp OSミニプログラム。時計の音声入力で話した文を、スマホのZeppアプリ（Side Service）経由で受け口へPOSTする
-- 成果物は `dist/<appId>-Muse_Chat-<版>-<日時>.zab`。開発者モードで時計に入れる
+- Amazfit Active 2（Round）用のZepp OSミニプログラム。ウォッチの音声入力で話した文を、スマホのZeppアプリ（Side Service）経由で受け口へPOSTする
+- 成果物は `dist/<appId>-Muse_Chat-<版>-<日時>.zab`。開発者モードでウォッチにインストールする
 - 対応機種はActive 2 Roundだけ。他の機種向けは README の「対応機種」を参照
-- このファイルは「このリポジトリをビルドして時計に入れる」までを扱う。受け口の設置、スマホアプリ（muse-link-for-amazfit）、MacroDroidのメール転送、受け取った文の読み取りと復号までの全体の流れは [AGENT-SETUP.md](AGENT-SETUP.md) を参照
+- このファイルは「このリポジトリをビルドしてウォッチにインストールする」までを扱う。受け口の設置、スマホアプリ（muse-link-for-amazfit）、MacroDroidのメール転送、受け取った文の読み取りと復号までの全体の流れは [AGENT-SETUP.md](AGENT-SETUP.md) を参照
 
 ## 1. 必要なもの
 
@@ -22,7 +22,7 @@ npm install -g @zeppos/zeus-cli
 - **`npx zeus` は使わない。** npmにある無関係の `zeus` パッケージが実行されることがある
 - **Windows の PowerShell では `zeus` ではなく `zeus.cmd` と打つ。** `zeus` だと `zeus.ps1` が呼ばれ、実行ポリシーで止まる
 
-## 2. 依存パッケージを入れる
+## 2. 依存パッケージをインストールする
 
 ```sh
 npm install
@@ -34,7 +34,7 @@ npm install
 cp app-side/secrets.example.js app-side/secrets.js
 ```
 
-`app-side/secrets.js` に入れる値は、**利用者に聞く**。推測したり、見本の値のまま進めたりしない。見本の値のままでもビルドは通るが、その時計アプリはどこにも送れない。
+`app-side/secrets.js` に入れる値は、**利用者に聞く**。推測したり、見本の値のまま進めたりしない。見本の値のままでもビルドは通るが、そのウォッチアプリはどこにも送れない。
 
 | 名前 | 中身 | 聞くこと |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ zeus build        # Windows PowerShell では zeus.cmd build
 - 成功すると `dist/` に `.zab` ができる。**`.zab` ができたことを確かめてから「できた」と報告する**
 - 「New version available!」の表示は無視してよい
 
-## 6. 時計に入れる（人が操作する）
+## 6. ウォッチにインストールする（人が操作する）
 
 ```sh
 zeus preview      # Windows PowerShell では zeus.cmd preview
@@ -76,9 +76,9 @@ zeus preview      # Windows PowerShell では zeus.cmd preview
 
 1. 初めての時は、Zeppアカウントへのログインを求められる（ブラウザが開く）。**ログインは利用者が行う**
 2. 「Which device would you like to preview?」と機種の選択が出る。矢印キーで選んで Enter を押す（Active 2 Round 1つだけなら Enter だけ）。キー入力を送れないエージェントは、利用者に Enter を押してもらう
-3. QRコードが出る。**利用者が、スマホのZeppアプリの開発者モードで読み取る**。これで時計に入る
+3. QRコードが出る。**利用者が、スマホのZeppアプリの開発者モードで読み取る**。これでウォッチにインストールされる
 
-開発者モードの有効にし方と読み取りの手順は、README の「時計に入れる（Zeppアプリの開発者モード）」にある。利用者がまだ開発者モードを使ったことがなければ、その節を案内する。
+開発者モードの有効にし方と読み取りの手順は、README の「ウォッチにインストールする（Zeppアプリの開発者モード）」にある。利用者がまだ開発者モードを使ったことがなければ、その節を案内する。
 
 ## よくあるエラー
 
@@ -87,5 +87,5 @@ zeus preview      # Windows PowerShell では zeus.cmd preview
 | `Could not resolve "./secrets"` / `Build package error, the package name is undefined` | `app-side/secrets.js` がない。手順3をやる |
 | `zeus.ps1` を読み込めない（「スクリプトの実行が無効」など） | Windows PowerShell の実行ポリシー。`zeus.cmd` を使う |
 | `zeus: command not found` | Zeus CLI が入っていない。手順1をやる |
-| 時計に「音声入力APIが使えないみたい」 | ファームウェアに keyboard API がない。時計のファームウェアを更新する |
-| 時計に「送信失敗 暗号化キーが…」 | 鍵が空で、フォールバックもない。手順3の値を確かめる |
+| ウォッチに「音声入力APIが使えないみたい」 | ファームウェアに keyboard API がない。ウォッチのファームウェアを更新する |
+| ウォッチに「送信失敗 暗号化キーが…」 | 鍵が空で、フォールバックもない。手順3の値を確かめる |
