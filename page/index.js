@@ -1,23 +1,31 @@
 // Muse Chat — Amazfit用ミニプログラム
-// 目的: システムキーボードの音声入力 (inputType.VOICE) で日本語が認識できるか検証し、
-//       認識テキスト（または定型文）を Side Service 経由で送信する。
+// システムキーボードの音声入力 (inputType.VOICE) で話した文を、
+// Side Service 経由で受け口へ送る。
 import * as hmUI from "@zos/ui";
 import { log as Logger } from "@zos/utils";
 import { BasePage } from "@zeppos/zml/base-page";
 
-const logger = Logger.getLogger("clara-message");
+const logger = Logger.getLogger("muse-chat");
 
 const W = 466; // Active 2 Round の画面幅
 
 let pendingText = ""; // 送信待ちテキスト
 let resultWidget = null; // 認識結果 / 送信待ち表示
 let statusWidget = null; // 送信結果表示
+let sending = false; // 送信中は送信ボタンを無視する（二重送信を防ぐ）
 
 function setResult(text) {
   if (resultWidget) resultWidget.setProperty(hmUI.prop.TEXT, text);
 }
 function setStatus(text) {
   if (statusWidget) statusWidget.setProperty(hmUI.prop.TEXT, text);
+}
+
+// 失敗の理由を短く添える（例: 送信失敗 HTTP 404）。表示欄は1行なので切り詰める。
+function failureText(error) {
+  const reason = String(error || "").replace(/^Error:\s*/, "");
+  if (!reason) return "送信失敗";
+  return "送信失敗 " + (reason.length > 12 ? reason.slice(0, 12) + "…" : reason);
 }
 
 function makeButton(page, y, text, color, onClick) {
@@ -122,11 +130,13 @@ Page(
     },
 
     sendPending() {
+      if (sending) return;
       if (!pendingText) {
         setStatus("送信する文がありません");
         return;
       }
       const text = pendingText;
+      sending = true;
       setStatus("送信中…");
       // BasePage.request は MessageBuilder 経由で Side Service に届く
       this.request({
@@ -134,16 +144,18 @@ Page(
         params: { text, ts: Date.now() },
       })
         .then((data) => {
+          sending = false;
           logger.log("send result:", JSON.stringify(data));
           if (data && data.ok) {
             setStatus("送信しました");
             pendingText = "";
             setResult("音声入力で話してね");
           } else {
-            setStatus("送信失敗");
+            setStatus(failureText(data && data.error));
           }
         })
         .catch((err) => {
+          sending = false;
           logger.log("send error:", err);
           setStatus("応答なし");
         });
