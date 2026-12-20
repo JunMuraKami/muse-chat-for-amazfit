@@ -1,0 +1,14 @@
+{
+  "author": "",
+  "dependencies": {
+    "@zeppos/zml": "^0.0.38"
+  },
+  "description": "Zepp OS mini program: send a message from Amazfit to Muse (voice input)",
+  "devDependencies": {
+    "@zeppos/device-types": "^3.0.0"
+  },
+  "license": "ISC",
+  "main": "app.js",
+  "name": "muse-chat-for-amazfit",
+  "version": "1.0.0"
+}

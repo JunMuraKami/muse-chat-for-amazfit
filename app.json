@@ -1,0 +1,71 @@
+{
+  "app": {
+    "appId": 1008347,
+    "appName": "Muse Chat",
+    "appType": "app",
+    "description": "AmazfitからMuseへメッセージを送るミニプログラム（音声入力）",
+    "icon": "icon.png",
+    "vender": "muse",
+    "version": {
+      "code": 1,
+      "name": "1.0.0"
+    }
+  },
+  "configVersion": "v3",
+  "defaultLanguage": "ja-JP",
+  "i18n": {
+    "en-US": {
+      "appName": "Muse Chat"
+    },
+    "ja-JP": {
+      "appName": "Muse Chat"
+    }
+  },
+  "permissions": [
+    "data:os.device.info"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "4.0",
+      "minVersion": "4.0",
+      "target": "4.0"
+    }
+  },
+  "targets": {
+    "active2-round": {
+      "designWidth": 466,
+      "module": {
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        }
+      },
+      "platforms": [
+        {
+          "deviceSource": 8913155,
+          "name": "active2-round"
+        },
+        {
+          "deviceSource": 8913159,
+          "name": "active2-round"
+        },
+        {
+          "deviceSource": 10092803,
+          "name": "active2-round"
+        },
+        {
+          "deviceSource": 10092807,
+          "name": "active2-round"
+        },
+        {
+          "deviceSource": 10617091,
+          "name": "active2-round"
+        }
+      ]
+    }
+  }
+}
