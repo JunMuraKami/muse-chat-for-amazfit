@@ -57,7 +57,7 @@ async function encryptEnvelope(text, ts) {
 }
 
 // encrypt: true = AES-GCM envelope (fails rather than send plaintext),
-// false = plaintext {text, ts}.
+// used for the server; false = plaintext {text, ts}, used for mail.
 async function postTo(url, text, ts, encrypt) {
   const headers = { "Content-Type": "application/json" };
   // Optional, only for receivers that check it (receiver-sample.php in
@@ -92,14 +92,17 @@ async function postMessage(text, ts) {
   if (!ENDPOINT_URL && !FALLBACK_URL) {
     return { ok: false, error: "送信先が未設定" };
   }
-  // With a key the primary gets ciphertext only; without one it gets
-  // plaintext, the same rule as muse-link-for-amazfit.
-  const encrypt = Boolean(ENCRYPTION_KEY_B64);
+  // The server (primary) only ever gets ciphertext: without a key, or when
+  // encryption is unavailable, nothing goes to it and the message takes the
+  // mail fallback instead. Mail is sent in plaintext by design.
   let primary = { ok: false, error: "送信先が未設定" };
-  if (ENDPOINT_URL) {
+  if (ENDPOINT_URL && !ENCRYPTION_KEY_B64) {
+    primary = { ok: false, error: "暗号化キーが未設定" };
+    console.log("primary skipped: no encryption key");
+  } else if (ENDPOINT_URL) {
     try {
       primary = await withTimeout(
-        postTo(ENDPOINT_URL, text, ts, encrypt),
+        postTo(ENDPOINT_URL, text, ts, true),
         PRIMARY_TIMEOUT_MS
       );
       if (primary.ok) return primary;

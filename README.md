@@ -18,8 +18,8 @@ Muse Chat（Zepp OSミニプログラム）
 Muse
 ```
 
-- 暗号化キーを設定すると、本文はAES-256-GCMで暗号化して送る。受け口に残るのは暗号文だけになる。キーが空なら平文で送る
-- 直接送信に失敗したら（5秒で打ち切り）、スマホ内MacroDroid経由のメール転送にフォールバックできる。フォールバックへは平文で送る
+- 受け口（サーバー）へは、必ずAES-256-GCMで暗号化して送る。受け口に残るのは暗号文だけになる。暗号化キーが未設定のときや、暗号化が使えないときは、受け口へは送らない
+- 受け口に届かなかったら（5秒で打ち切り）、スマホ内MacroDroid経由のメール転送にフォールバックできる。メールへは平文で送る（メールは途中で盗まれる心配が少ないため）
 - 主の送信先が5秒を過ぎてから受け取っていた場合は、両方に届くことがある。メッセージには送信時刻 `ts` が入っているので、読む側で `ts` を見て重複を除く
 - 受け口のサンプルは [muse-link-for-amazfit](https://github.com/JunMuraKami/muse-link-for-amazfit) の `receiver-sample.php` を参照
 
@@ -27,7 +27,7 @@ Muse
 
 1. `app-side/secrets.example.js` をコピーして `app-side/secrets.js` を作る
 2. 送信先URL、フォールバックURL、共有シークレット、暗号化キーを入れる
-   - 暗号化キーは32バイトをbase64化したもの。例：`openssl rand -base64 32`
+   - 暗号化キーは32バイトをbase64化したもの。例：`openssl rand -base64 32`。受け口へ送るには必須
    - `secrets.js` はgit管理外。公開しないこと
    - フォールバックを使わない場合は `FALLBACK_URL` を空文字列にする
    - `SHARED_SECRET` は、受け口が `X-Muse-Secret` ヘッダを確かめる場合だけ設定する。`receiver-sample.php` はURLのパスで秘密を確かめるので、使わない
@@ -50,6 +50,10 @@ zeus preview    # QRコードを出し、Zeppアプリで読み取って時計�
 
 - Amazfit Active 2（Round）のみ。画面の幅を466pxに決め打ちしている
 - 音声入力（システムキーボード）を使うため、Zepp OS API 4.0以上が必要
+- 他の機種で使う場合は、機種ごとに合わせてビルドする
+  - `app.json` の `targets` に、その機種の名前・`deviceSource`・`designWidth` を足す（値はZepp OSのドキュメントの機種一覧を参照）
+  - `page/index.js` の画面幅 `W` と、ボタンや文字の位置・大きさをその機種の画面に合わせる
+  - その機種を選んで `zeus build` / `zeus preview` する
 
 ## 状態表示
 
