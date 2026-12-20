@@ -6,6 +6,25 @@ import { ENDPOINT_URL, FALLBACK_URL, SHARED_SECRET, ENCRYPTION_KEY_B64 } from ".
 
 const PRIMARY_TIMEOUT_MS = 5000;
 
+// The URLs carry the receiver's secret path, and the Zepp app keeps its
+// logs, so only the scheme and host are ever logged.
+function describeUrl(url) {
+  const m = /^([a-z]+:\/\/[^/]+)/i.exec(url || "");
+  return m ? m[1] + "/…" : "(unset)";
+}
+
+// Error texts (from fetch and the like) can quote the URL: mask it.
+function redact(message) {
+  let out = String(message);
+  for (const url of [ENDPOINT_URL, FALLBACK_URL]) {
+    if (url) out = out.split(url).join(describeUrl(url));
+  }
+  return out;
+}
+
+function errorText(error) {
+  return redact((error && error.message) || error);
+}
 
 // AES-256-GCM envelope so the receiver stores ciphertext only.
 
@@ -37,8 +56,12 @@ async function encryptEnvelope(text, ts) {
   };
 }
 
+// encrypt: true = AES-GCM envelope (fails rather than send plaintext),
+// false = plaintext {text, ts}.
 async function postTo(url, text, ts, encrypt) {
   const headers = { "Content-Type": "application/json" };
+  // Optional, only for receivers that check it (receiver-sample.php in
+  // muse-link-for-amazfit checks the secret in the URL path instead).
   if (SHARED_SECRET) headers["X-Muse-Secret"] = SHARED_SECRET;
 
   const response = await fetch({
@@ -49,7 +72,7 @@ async function postTo(url, text, ts, encrypt) {
   });
 
   const status = response && (response.status || response.statusCode);
-  console.log("POST", url, "status:", status);
+  console.log("POST", describeUrl(url), "status:", status);
   if (status && status >= 200 && status < 300) {
     return { ok: true, status };
   }
@@ -66,24 +89,37 @@ function withTimeout(promise, ms) {
 }
 
 async function postMessage(text, ts) {
-  try {
-    const result = await withTimeout(
-      postTo(ENDPOINT_URL, text, ts, true),
-      PRIMARY_TIMEOUT_MS
-    );
-    if (result.ok) return result;
-    console.log("primary failed, falling back:", result.error);
-  } catch (error) {
-    console.log("primary error, falling back:", error);
+  if (!ENDPOINT_URL && !FALLBACK_URL) {
+    return { ok: false, error: "送信先が未設定" };
   }
-  // 直接届かなかった分はメール経由へ。両方届いた場合は ts で重複を除く。
-  return postTo(FALLBACK_URL, text, ts);
+  // With a key the primary gets ciphertext only; without one it gets
+  // plaintext, the same rule as muse-link-for-amazfit.
+  const encrypt = Boolean(ENCRYPTION_KEY_B64);
+  let primary = { ok: false, error: "送信先が未設定" };
+  if (ENDPOINT_URL) {
+    try {
+      primary = await withTimeout(
+        postTo(ENDPOINT_URL, text, ts, encrypt),
+        PRIMARY_TIMEOUT_MS
+      );
+      if (primary.ok) return primary;
+      console.log("primary failed:", primary.error);
+    } catch (error) {
+      primary = { ok: false, error: errorText(error) };
+      console.log("primary error:", primary.error);
+    }
+  }
+  if (!FALLBACK_URL) return primary;
+  // 直接届かなかった分はメール経由へ（平文）。主の送信先が5秒を過ぎてから
+  // 受け取っていた場合は両方に届くので、読む側で ts を見て重複を除く。
+  console.log("falling back to", describeUrl(FALLBACK_URL));
+  return postTo(FALLBACK_URL, text, ts, false);
 }
 
 AppSideService(
   BaseSideService({
     onInit() {
-      console.log("clara-message side service init, endpoint:", ENDPOINT_URL);
+      console.log("muse-chat side service init, endpoint:", describeUrl(ENDPOINT_URL));
     },
 
     onRequest(req, res) {
@@ -93,8 +129,9 @@ AppSideService(
         postMessage(text, ts)
           .then((result) => res(null, result))
           .catch((error) => {
-            console.log("POST failed:", error);
-            res(null, { ok: false, error: String(error) });
+            const message = errorText(error);
+            console.log("POST failed:", message);
+            res(null, { ok: false, error: message });
           });
       } else {
         res(null, { ok: false, error: "unknown method: " + req.method });
