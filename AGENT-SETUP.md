@@ -4,8 +4,8 @@
 
 関連リポジトリ：
 
-- 健康データ送信（スマホアプリ）：[muse-link-for-amazfit](https://github.com/JunMuraKami/muse-link-for-amazfit)
-- ウォッチからのメッセージ（Zepp OSミニプログラム）：muse-chat-for-amazfit（このリポジトリ）
+- 健康データ送信（スマホアプリ）：muse-link-for-amazfit（このリポジトリ）
+- ウォッチからのメッセージ（Zepp OSミニプログラム）：[muse-chat-for-amazfit](https://github.com/JunMuraKami/muse-chat-for-amazfit)
 
 ## 全体像
 
@@ -39,14 +39,14 @@ openssl rand -base64 32    # AES-256-GCMの鍵
 ### 2. 受け口を設置する
 
 1. `receiver-sample.php` の `$SECRET` を秘密文字列に書き換える
-2. 公開ディレクトリに `receiver.php` として置く（例：`pub/clara/receiver.php` ではなく、各自の構成に合わせる）
+2. 公開ディレクトリに `receiver.php` として置く（例：`pub/muse/receiver.php` ではなく、各自の構成に合わせる）
 3. `$DATA_DIR` が公開ディレクトリの外を指すよう調整する
 4. `.htaccess` サンプルを使うと `/health-<SECRET>` `/message-<SECRET>` のURLで受けられる
 5. 確認：`GET /ping` が `{"ok":true}`、間違った秘密文字列では404になること
 
 ### 3. スマホアプリをビルドしてインストールする
 
-[muse-link-for-amazfit](https://github.com/JunMuraKami/muse-link-for-amazfit) のREADMEの「ビルド」「アプリの設定」のとおり。要点：
+READMEの「ビルド」「アプリの設定」のとおり。要点：
 
 - root化したスマホが前提。rootマネージャーでアプリを「常に許可」にする
   - 再起動後、画面ロックを解除しない時間が長いとrootが拒否されたままになる。その間は位置情報だけの生存信号が届く
@@ -55,7 +55,7 @@ openssl rand -base64 32    # AES-256-GCMの鍵
 
 ### 4. ウォッチアプリをビルドしてインストールする
 
-このリポジトリの [AGENTS.md](AGENTS.md)（エージェント向けの手順）と README のとおり。要点：
+[muse-chat-for-amazfit](https://github.com/JunMuraKami/muse-chat-for-amazfit) の AGENTS.md（エージェント向けのビルド手順）と README のとおり。要点：
 
 - `app-side/secrets.js` に送信先URL・フォールバックURL・鍵を入れる（git管理外）
 - `app.json` の `appId` は各自のZepp開発者アカウントのものに変える
